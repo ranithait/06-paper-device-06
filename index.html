@@ -1,0 +1,594 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>පරිගණකය ක්‍රියාත්මක කිරීමට අවශ්‍ය මූලික උපාංග හඳුනාගනිමු</title>
+    <style>
+        /* Base Theme & Colors (Kid-Friendly & Bright) */
+        :root{
+            --main-accent: #FF5722; /* Deep Orange */
+            --secondary-accent: #00BCD4; /* Cyan Blue */
+            --bg-light: #f0f8ff; /* Light Blue */
+            --card-color: #FFFFFF;
+            --text-color: #333;
+            --success: #4CAF50; /* Green */
+        }
+        body {
+            font-family: 'Comic Sans MS', 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--bg-light);
+            /* Simple net/grid effect */
+            background-image: linear-gradient(to right, rgba(0, 188, 212, 0.1) 1px, transparent 1px),
+                              linear-gradient(to bottom, rgba(0, 188, 212, 0.1) 1px, transparent 1px);
+            background-size: 20px 20px;
+            color: var(--text-color);
+            margin: 0;
+            padding: 24px;
+            text-align: center;
+        }
+        .app-container {
+            max-width: 1000px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        h1 {
+            color: var(--main-accent);
+            font-size: 3em;
+            margin-bottom: 5px;
+            text-shadow: 2px 2px #fff;
+        }
+        .intro-p {
+            font-size: 1.3em;
+            margin-top: 5px;
+            margin-bottom: 30px;
+            color: var(--secondary-accent);
+            font-weight: bold;
+        }
+        .lesson-card {
+            background: var(--card-color);
+            border-radius: 20px;
+            padding: 30px;
+            margin-bottom: 40px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+            text-align: left;
+            border: 5px solid var(--secondary-accent);
+        }
+        .lesson-card h2 {
+            color: var(--main-accent);
+            font-size: 2.2em;
+            text-align: center;
+            border-bottom: 3px dashed #eee;
+            padding-bottom: 15px;
+            margin-top: 0;
+        }
+
+        /* --- Floating Objects (Birds/Animals/Hints) --- */
+        .interactive-zone {
+            position: relative;
+            min-height: 150px;
+            margin-bottom: 20px;
+            border: 2px dashed #ccc;
+            border-radius: 15px;
+            background: #fffafa;
+        }
+        .floating-object {
+            font-size: 2.5em;
+            cursor: pointer;
+            position: absolute;
+            animation: float 5s ease-in-out infinite;
+            padding: 5px;
+            border-radius: 50%;
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+            transition: transform 0.1s;
+            z-index: 10;
+        }
+        .floating-object:hover { transform: scale(1.1); }
+        
+        @keyframes float {
+            0% { transform: translateY(0px) rotate(0deg); }
+            50% { transform: translateY(-10px) rotate(3deg); }
+            100% { transform: translateY(0px) rotate(0deg); }
+        }
+
+        /* Positions for Page 1 */
+        #page-1 .floating-object.input { animation-delay: 0s; top: 10%; left: 10%; }
+        #page-1 .floating-object.output { animation-delay: 1.5s; top: 30%; right: 15%; }
+        #page-1 .floating-object.hint-bird { animation-delay: 3s; top: 70%; left: 35%; color: #FDD835; } 
+        #page-1 .floating-object.hint-star { animation-delay: 4.5s; top: 5%; right: 5%; color: #4DD0E1; } 
+
+        /* Positions for Page 2 */
+        #page-2 .floating-object.hint-gear { animation-delay: 0.5s; top: 20%; left: 5%; color: #9C27B0; }
+        #page-2 .floating-object.hint-tool { animation-delay: 2s; top: 60%; right: 10%; color: #FF9800; }
+
+        /* Positions for Page 3 */
+        #page-3 .floating-object.hint-crown { animation-delay: 1s; top: 10%; right: 5%; color: #FFEB3B; }
+        #page-3 .floating-object.hint-flag { animation-delay: 2.5s; top: 70%; left: 15%; color: #4CAF50; }
+
+        /* Positions for Page 4 */
+        #page-4 .floating-object.hint-check { animation-delay: 0s; top: 5%; left: 5%; color: var(--success); }
+        #page-4 .floating-object.hint-trophy { animation-delay: 1.5s; top: 50%; right: 5%; color: var(--main-accent); }
+
+        /* --- Hint Box (Pop-up style) --- */
+        #hint-box {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background: var(--success);
+            color: white;
+            padding: 20px 30px;
+            border-radius: 15px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.3);
+            z-index: 1000;
+            display: none;
+            font-size: 1.2em;
+            font-weight: bold;
+            border: 5px solid #fff;
+        }
+
+        /* --- Navigation Button Style (Same as before) --- */
+        .navigation-section { text-align: center; margin: 25px 0; }
+        #next-lesson-button, #next-lesson-button-2, #next-lesson-button-3 {
+            background: linear-gradient(45deg, var(--main-accent), #FFC107);
+            color: white;
+            border: none;
+            padding: 15px 35px;
+            font-size: 1.5em;
+            font-weight: bold;
+            border-radius: 30px;
+            cursor: pointer;
+            box-shadow: 0 5px 15px rgba(255, 87, 34, 0.5);
+            transition: all 0.3s ease;
+            text-decoration: none;
+            display: inline-block;
+        }
+        
+        /* --- Assessment styles --- */
+        .assessment-section h3 {
+            color: var(--main-accent);
+            margin-top: 20px;
+            border-bottom: 1px dashed #ccc;
+            padding-bottom: 5px;
+        }
+        .assessment-section ol, .assessment-section ul {
+            text-align: left;
+            margin-left: 20px;
+        }
+        .assessment-section li {
+            margin-bottom: 10px;
+            font-size: 1.1em;
+            padding: 8px;
+            border-bottom: 1px dotted #eee;
+        }
+        .assessment-section input[type="text"] {
+            width: 80%;
+            padding: 8px;
+            margin-top: 5px;
+            border: 1px solid #ccc;
+            border-radius: 5px;
+        }
+        .self-assessment-item {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            background: #f9f9f9;
+            padding: 10px;
+            border-radius: 5px;
+            margin-bottom: 8px;
+        }
+        .self-assessment-item label {
+            flex-grow: 1;
+        }
+        .self-assessment-item input[type="checkbox"] {
+            width: 20px;
+            height: 20px;
+            margin-left: 15px;
+        }
+    </style>
+</head>
+<body>
+
+<div id="hint-box"></div>
+
+<div class="app-container">
+    <h1 id="main-heading">පරිගණකය ක්‍රියාත්මක කිරීමට අවශ්‍ය මූලික උපාංග හඳුනාගනිමු 🌟</h1>
+    <p class="intro-p" id="sub-heading">Hello, young learner! Let's explore the magical world of computers!</p>
+
+    <div class="language-toggle">
+        <span id="lang-label">Language:</span> &nbsp;
+        <button onclick="setLanguage('en')">English 🇺🇸</button>
+        <button onclick="setLanguage('si')">සිංහල 🇱🇰</button>
+    </div>
+
+    <div class="lesson-card" id="page-1">
+        <h2 id="ep1-title">Page 1: Input, Process, Output Fun! 🕹️</h2>
+        
+        <div class="interactive-zone" style="min-height: 200px;">
+            <div class="floating-object input" data-type="input" data-info="🎮">🎮</div>
+            <div class="floating-object output" data-type="output" data-info="📺">📺</div>
+            
+            <div class="floating-object hint-bird" data-type="hint" data-hint-en="Click on me to find out why computers are smart!" data-hint-si="කම්පියුටර දක්ෂ ඇයි කියලා දැනගන්න මාව ක්ලික් කරන්න! 🐦" style="top: 60%; left: 35%;">🐦</div>
+            <div class="floating-object hint-star" data-type="hint" data-hint-en="A computer's brain is called the CPU." data-hint-si="කම්පියුටරයේ මොළය CPU කියලා කියනවා. ✨" style="top: 15%; left: 60%;">✨</div>
+        </div>
+
+        <div class="mini-card" style="text-align: center;">
+            <p id="ipo-concept">A computer always follows 3 steps: Input (You tell it), Process (It thinks!), and Output (It shows you the result!).</p>
+        </div>
+
+        <div class="classification-box" id="result-box">
+            <span id="result-text">Click the gamepad (🎮) or TV (📺) above to learn if they are Input or Output devices!</span>
+        </div>
+
+        <div class="navigation-section">
+            <a href="#page-2" id="next-lesson-button" onclick="scrollToNextPage('page-2')">
+                Go to the Next Fun Lesson! 🚀
+            </a>
+        </div>
+    </div>
+
+    <div class="lesson-card" id="page-2">
+        <h2 id="ep2-title">Page 2: The Evolution Adventure! 🦕➡️💻</h2>
+        
+        <div class="interactive-zone" style="min-height: 150px;">
+            <div class="floating-object hint-gear" data-type="hint" data-hint-en="The monitor is a key OUTPUT device!" data-hint-si="මොනිටරය ප්‍රධාන ප්‍රතිදාන උපාංගයක්! ⚙️" style="top: 20%; left: 5%;">⚙️</div>
+            <div class="floating-object hint-tool" data-type="hint" data-hint-en="Every missing part means a job cannot be done!" data-hint-si="උපාංග නොමැති වුවහොත් ඒවාට අදාළ කාර්යය කළ නොහැකිය 🛠️" style="top: 60%; right: 10%;">🛠️</div>
+            
+
+[Image of computer monitor evolution]
+
+        </div>
+
+        <div class="mini-card">
+            <h3 id="ep2-section1-title">Preparation Task: The Monitor's Journey</h3>
+            <p id="ep2-section1-text">Look around your house or ask an adult to collect images that show how the computer monitor changed from old, big TV-like screens to the slim, flat screens we use today. This is called Evolution!</p>
+        </div>
+
+        <div class="mini-card">
+            <h3 id="ep2-section2-title">What Happens When a Device Fails? 🤕</h3>
+            <ul id="ep2-section2-list" style="list-style-type: '❌ '; padding-left: 20px;">
+                <li>No Keyboard? You cannot type your name or a story into the computer.</li>
+                <li>No Printer? You cannot print your beautiful drawing to hang on the wall.</li>
+                <li>No Speaker? You cannot hear the fun music or your game's sounds.</li>
+                <li>No Mouse? You cannot easily click on your favorite buttons on the screen.</li>
+            </ul>
+            <p id="ep2-section2-p" style="color: var(--main-accent); font-weight: bold;">Every part is important for a different kind of task!</p>
+        </div>
+        
+        <div class="navigation-section">
+            <a href="#page-3" id="next-lesson-button-2" onclick="scrollToNextPage('page-3')">
+                Meet the Computer Heroes! 🦸‍♂️
+            </a>
+        </div>
+    </div>
+
+    <div class="lesson-card history-card" id="page-3">
+        <h2 id="ep3-title">Page 3: The History Heroes! 👨‍🎓</h2>
+        
+        <div class="interactive-zone" style="min-height: 150px;">
+             <div class="floating-object hint-crown" data-type="hint" data-hint-en="Babbage is the KING of early computer ideas!" data-hint-si="බැබේජ් යනු මුල්ම පරිගණක අදහස්වල රජුයි! 👑" style="top: 10%; right: 5%;">👑</div>
+             <div class="floating-object hint-flag" data-type="hint" data-hint-en="Professor Samaranayaka helped our country start computer education!" data-hint-si="මහාචාර්ය සමරනායක අපේ රටේ පරිගණක අධ්‍යාපනයට උදව් කළා! 🇱🇰" style="top: 70%; left: 15%;">🇱🇰</div>
+            
+        </div>
+
+        <div class="mini-card history-card">
+            <h3 id="ep3-section1-title">The Father of Computer: Charles Babbage</h3>
+            <p id="ep3-section1-text">A long time ago, a very smart man named Charles Babbage thought of the first "thinking machine." Because of his amazing ideas, he is known as the Father of the Computer!</p>
+        </div>
+
+        <div class="mini-card history-card">
+            <h3 id="ep3-section2-title">Sri Lanka's Computer Hero: Professor V.K. Samaranayaka</h3>
+            <p id="ep3-section2-text">In our own country, Sri Lanka, Professor V.K. Samaranayaka worked very hard to bring computer knowledge to everyone! He helped start computer education in Sri Lanka, making him our Computer Education Pioneer!</p>
+        </div>
+        
+        <div class="navigation-section">
+            <a href="#page-4" id="next-lesson-button-3" onclick="scrollToNextPage('page-4')">
+                Time for a Quiz! 📝
+            </a>
+        </div>
+    </div>
+
+    <div class="lesson-card" id="page-4">
+        <h2 id="ep4-title">Page 4: The Self-Assessment Zone! ✅</h2>
+        
+        <div class="assessment-section">
+            <h3 id="ep4-section2-title">ස්වයං තක්සේරුකරණය (Self-Assessment)</h3>
+            
+            <div class="interactive-zone" style="min-height: 80px; margin-bottom: 20px;">
+                <div class="floating-object hint-check" data-type="hint" data-hint-en="Check the box if you feel confident about the answer!" data-hint-si="පිළිතුර ගැන විශ්වාස නම් කොටුව සලකුණු කරන්න! 👍" style="top: 5%; left: 5%;">✅</div>
+                <div class="floating-object hint-trophy" data-type="hint" data-hint-en="You are a champion learner!" data-hint-si="ඔබ ශූර ඉගෙන ගන්නෙක්! 🏆" style="top: 50%; right: 5%;">🏆</div>
+            </div>
+
+            <p id="ep4-section2-p" style="font-weight: bold; color: var(--text-color);">ඔබට පුළුවන්ද? (Can you do this?)</p>
+            
+            <div class="self-assessment-item">
+                <label id="sa1-item">1. පරිගණකයක් නිසි අයුරින් ක්‍රියාත්මක වීමට තිබියයුතු අත්‍යවශ්‍ය උපාංග හඳුනා ගැනීමට මට පුළුවනි</label>
+                <input type="checkbox">
+            </div>
+            <div class="self-assessment-item">
+                <label id="sa2-item">2. යතුරු පුවරුව මගින් ඉටුවන කාර් යය සඳහන් කිරීමට මට පුළුවනි</label>
+                <input type="checkbox">
+            </div>
+            <div class="self-assessment-item">
+                <label id="sa3-item">3. මූසිකය මගින් ඉටුවන කාර් යයන් සඳහන් කිරීමට මට පුළුවනි</label>
+                <input type="checkbox">
+            </div>
+            <div class="self-assessment-item">
+                <label id="sa4-item">4. පරිගණක තිරය මගින් ඉටුවන කාර් යයන් සඳහන් කිරීමට මට පුළුවනි</label>
+                <input type="checkbox">
+            </div>
+            <div class="self-assessment-item">
+                <label id="sa5-item">5. පද්ධති ඒකකයට සම්බන්ධ කළ හැකි වෙනත් උපාංග කිහිපයක් නම් කිරීමට මට පුළුවනි</label>
+                <input type="checkbox">
+            </div>
+            <div class="self-assessment-item">
+                <label id="sa6-item">6. ගොනුවක් මුද්‍රණය කිරීමට අවශ්‍ය පරිගණක උපාංගය නම් කිරීමට මට පුළුවනි</label>
+                <input type="checkbox">
+            </div>
+        </div>
+        
+        <div class="navigation-section">
+            <button id="finish-button" onclick="alert(translations[currentLang].finishMessage)">
+                Lesson Complete! Good Job! 🌟
+            </button>
+        </div>
+    </div>
+
+</div>
+
+<script>
+    // --- Bilingual Content Data ---
+    const translations = {
+        en: {
+            heading: "පරිගණකය ක්‍රියාත්මක කිරීමට අවශ්‍ය මූලික උපාංග හඳුනාගනිමු 🌟",
+            subheading: "Hello, young learner! Let's explore the magical world of computers!",
+            langLabel: "Language:",
+            nextButton: "Go to the Next Fun Lesson! 🚀",
+            
+            // --- Page 1 (IPO & Intro) ---
+            ep1Title: "Page 1: Input, Process, Output Fun! 🕹️",
+            ipoConcept: "A computer always follows 3 steps: Input (You tell it), Process (It thinks!), and Output (It shows you the result!).",
+            resultInitial: "Click the gamepad (🎮) or TV (📺) above to learn if they are Input or Output devices!",
+            typeInput: "This is an INPUT Device! 📥",
+            typeOutput: "This is an OUTPUT Device! 📤",
+            infoInput: "INPUT Devices (like a Keyboard ⌨️) are what we use to TELL the computer what to do! They send data IN.",
+            infoOutput: "OUTPUT Devices (like a Monitor 📺) are how the computer SHOWS us the result! They send data OUT.",
+            // --- Hints (English) ---
+            hintBird: "Click on me to find out why computers are smart! The CPU is the brain!",
+            hintStar: "The three steps are Input, Process, Output (IPO).",
+
+            // --- Page 2 (Preparation & Failure) ---
+            ep2Title: "Page 2: The Evolution Adventure! 🦕➡️💻",
+            ep2NavButton: "Meet the Computer Heroes! 🦸‍♂️",
+            ep2Section1Title: "Preparation Task: The Monitor's Journey",
+            ep2Section1Text: "Look around your house or ask an adult to collect images that show how the computer monitor changed from old, big TV-like screens to the slim, flat screens we use today. This is called Evolution!",
+            ep2Section2Title: "What Happens When a Device Fails? 🤕",
+            ep2Section2List1: "No Keyboard? You cannot type your name or a story into the computer.",
+            ep2Section2List2: "No Printer? You cannot print your beautiful drawing to hang on the wall.",
+            ep2Section2List3: "No Speaker? You cannot hear the fun music or your game's sounds.",
+            ep2Section2List4: "No Mouse? You cannot easily click on your favorite buttons on the screen.",
+            ep2Section2P: "Every part is important for a different kind of task!",
+            // --- Hints (English) ---
+            hintGear: "The monitor is a key OUTPUT device!",
+            hintTool: "Every missing part means a job cannot be done!",
+
+            // --- Page 3 (History Heroes) ---
+            ep3Title: "Page 3: The History Heroes! 👨‍🎓",
+            ep3NavButton: "Time for a Quiz! 📝",
+            ep3Section1Title: "The Father of Computer: Charles Babbage",
+            ep3Section1Text: "A long time ago, a very smart man named Charles Babbage thought of the first 'thinking machine.' Because of his amazing ideas, he is known as the Father of the Computer!",
+            ep3Section2Title: "Sri Lanka's Computer Hero: Professor V.K. Samaranayaka",
+            ep3Section2Text: "In our own country, Sri Lanka, Professor V.K. Samaranayaka worked very hard to bring computer knowledge to everyone! He helped start computer education in Sri Lanka, making him our Computer Education Pioneer!",
+            // --- Hints (English) ---
+            hintCrown: "Babbage is the KING of early computer ideas!",
+            hintFlag: "Professor Samaranayaka helped our country start computer education!",
+
+            // --- Page 4 (Self-Assessment Zone) ---
+            ep4Title: "Page 4: The Self-Assessment Zone! ✅",
+            ep4Section2Title: "ස්වයං තක්සේරුකරණය (Self-Assessment)",
+            ep4Section2P: "Check the box if you are confident you can do the task!",
+            // --- Assessment Items (English translation for reference) ---
+            sa1: "1. I can identify the essential devices needed for a computer to function properly.",
+            sa2: "2. I can state the function performed by the keyboard.",
+            sa3: "3. I can state the functions performed by the mouse.",
+            sa4: "4. I can state the functions performed by the computer screen (monitor).",
+            sa5: "5. I can name a few other devices that can be connected to the system unit.",
+            sa6: "6. I can name the computer device required to print a file.",
+            // --- Hints (English) ---
+            hintCheck: "Check the box if you feel confident about the answer! 👍",
+            hintTrophy: "You are a champion learner! 🏆",
+
+            finishMessage: "CONGRATULATIONS! You have completed the first part of the Computer Lesson Adventure! Keep learning and exploring! 🌟",
+        },
+        si: {
+            heading: "පරිගණකය ක්‍රියාත්මක කිරීමට අවශ්‍ය මූලික උපාංග හඳුනාගනිමු 🌟",
+            subheading: "පරිගණකයේ මායා ලෝකය ගවේෂණය කරමු!",
+            langLabel: "භාෂාව:",
+            nextButton: "ඊළඟ විනෝදජනක  වෙත යන්න! 🚀",
+
+            // --- Page 1 (IPO & Intro) ---
+            ep1Title: "පළමු කොටස 1: ආදානය, සැකසීම, ප්‍රතිදානය සමඟ සෙල්ලම් කරමු! 🕹️",
+            ipoConcept: "කම්පියුටරය හැමවිටම පියවර 3ක් අනුගමනය කරයි: ආදානය (ඔබ දත්ත ලබා දෙනවා), සැකසීම (එය දත්ත සකස් කරනවා!), සහ ප්‍රතිදානය (එය ඔබට ප්‍රතිඵලය පෙන්වනවා!).",
+            resultInitial: "ආදාන ද? ප්‍රතිදාන ද? දැනගන්න උඩ තියෙන ගේම් පෑඩ් (🎮) එක හෝ ටීවී (📺) එක ක්ලික් කරන්න!",
+            typeInput: "මේක ආදාන උපාංගයක්! 📥",
+            typeOutput: "මේක ප්‍රතිදාන උපාංගයක්! 📤",
+            infoInput: "ආදාන උපාංග (යතුරු පුවරුවක් ⌨️ වගේ) යනු පරිගණකයට කුමක් කළ යුතුදැයි අප කියන දේයි! ඔවුන් දත්ත ඇතුල් කරනවා.",
+            infoOutput: "ප්‍රතිදාන උපාංග (මොනිටරයක් 📺 වගේ) යනු පරිගණකය අපට තොරතුරු පෙන්වන උපාංග! ඔවුන් තොරතුරු පිටතට ලබා දෙනවා.",
+             // --- Hints (Sinhala) ---
+            hintBird: "කම්පියුටර දක්ෂ ඇයි කියලා දැනගන්න මාව ක්ලික් කරන්න! CPU එක තමයි මොළය!",
+            hintStar: "පියවර තුන වන්නේ ආදානය, සැකසීම, ප්‍රතිදානය (IPO) යි.",
+
+            // --- Page 2 (Preparation & Failure) ---
+            ep2Title: "දෙවන කොටස: පරිණාමයේ වික්‍රමය! 🦕➡️💻",
+            ep2NavButton: "පරිගණක වීරයන් හමුවෙමු! 🦸‍♂️",
+            ep2Section1Title: "සූදානම් වීමේ කාර්යය: මොනිටරයේ ගමන",
+            ep2Section1Text: "ඔබේ නිවස වටපිට බලන්න හෝ වැඩිහිටියෙකුගෙන් අහලා, පැරණි, විශාල ටීවී වැනි තිරවල සිට අද අප භාවිතා කරන සිහින්, පැතලි තිර දක්වා පරිගණක මොනිටරය වෙනස් වූ ආකාරය පෙන්වන පින්තූර එකතු කරන්න. මෙයට පරිණාමය (Evolution) කියනවා!",
+            ep2Section2Title: "උපාංගයක් අසාර්ථක වුවහොත් කුමක් සිදුවේද? 🤕",
+            ep2Section2List1: "යතුරු පුවරුවක් නැද්ද? ඔබට ඔබේ නම හෝ කතාව කම්පියුටරයට ටයිප් කිරීමට නොහැක.",
+            ep2Section2List2: "ප්‍රින්ටරයක් නැද්ද? බිත්තියේ එල්ලන්න ඔබේ ලස්සන චිත්‍රය ප්‍රින්ට් කිරීමට නොහැක.",
+            ep2Section2List3: "ස්පීකරයක් නැද්ද? ඔබට විනෝදජනක සංගීතය හෝ ඔබේ ගේම් එකේ ශබ්ද ඇසීමට නොහැක.",
+            ep2Section2List4: "මූසිකයක් නැද්ද? තිරයේ ඇති ඔබේ ප්‍රියතම බොත්තම් පහසුවෙන් ක්ලික් කිරීමට නොහැක.",
+            ep2Section2P: "සෑම කොටසක්ම විවිධ ආකාරයේ කාර්යයන් සඳහා වැදගත් වේ!",
+             // --- Hints (Sinhala) ---
+            hintGear: "මොනිටරය ප්‍රධාන ප්‍රතිදාන උපාංගයක්! ⚙️",
+            hintTool: "උපාංග නොමැති වුවහොත් ඒවාට අදාළ කාර්යය කළ නොහැකිය! 🛠️",
+
+            // --- Page 3 (History Heroes) ---
+            ep3Title: " 3: ඉතිහාස වීරයෝ! 👨‍🎓",
+            ep3NavButton: "ප්‍රශ්න විචාරය සඳහා කාලයයි! 📝",
+            ep3Section1Title: "පරිගණකයේ පියා: චාල්ස් බැබේජ්",
+            ep3Section1Text: "බොහෝ කලකට පෙර, චාල්ස් බැබේජ් නම් ඉතා බුද්ධිමත් මිනිසෙක් පළමු ' පරිගණකය' ගැන සිතුවා. ඔහුගේ විශ්මයජනක අදහස් නිසා ඔහු පරිගණකයේ පියා ලෙස හැඳින්වේ!",
+            ep3Section2Title: "ශ්‍රී ලංකාවේ පරිගණක අධ්‍යාපනයේ පුරෝගාමියා: මහාචාර්ය වී. කේ. සමරනායක",
+            ep3Section2Text: "අපේම රටේ, ශ්‍රී ලංකාවේ, මහාචාර්ය වී. කේ. සමරනායක පරිගණක දැනුම සැමට ගෙන ඒමට මූලික වී වැඩ කළා! ඔහු ශ්‍රී ලංකාවේ පරිගණක අධ්‍යාපනය ආරම්භ කිරීමට මූලික වූ අතර, ඔහුව අපේ පරිගණක අධ්‍යාපනයේ පුරෝගාමියා බවට පත් කළා!",
+             // --- Hints (Sinhala) ---
+            hintCrown: "බැබේජ් යනු මුල්ම පරිගණක අදහස්වල රජුයි! 👑",
+            hintFlag: "මහාචාර්ය සමරනායක අපේ රටේ පරිගණක අධ්‍යාපනයට ආරම්භ කිරීමට මූලිකව කටයුතු කළා! 🇱🇰",
+
+            // --- Page 4 (Self-Assessment Zone) ---
+            ep4Title: " 4: ස්වයං තක්සේරුකරණය! ✅",
+            ep4Section2Title: "ස්වයං තක්සේරුකරණය (Self-Assessment)",
+            ep4Section2P: "මෙම කාර්යයන් ඔබට කළ හැකි බව විශ්වාස නම් කොටුව සලකුණු කරන්න!",
+            // --- Assessment Items (Sinhala text as requested) ---
+            sa1: "1. පරිගණකයක් නිසි අයුරින් ක්‍රියාත්මක වීමට තිබියයුතු අත්‍යවශ්‍ය උපාංග හඳුනා ගැනීමට මට පුළුවනි",
+            sa2: "2. යතුරු පුවරුව මගින් ඉටුවන කාර්යය සඳහන් කිරීමට මට පුළුවනි",
+            sa3: "3. මූසිකය මගින් ඉටුවන කාර්යයන් සඳහන් කිරීමට මට පුළුවනි",
+            sa4: "4. පරිගණක තිරය මගින් ඉටුවන කාර්යයන් සඳහන් කිරීමට මට පුළුවනි",
+            sa5: "5. පද්ධති ඒකකයට සම්බන්ධ කළ හැකි වෙනත් උපාංග කිහිපයක් නම් කිරීමට මට පුළුවනි",
+            sa6: "6. ගොනුවක් මුද්‍රණය කිරීමට අවශ්‍ය පරිගණක උපාංගය නම් කිරීමට මට පුළුවනි",
+            // --- Hints (Sinhala) ---
+            hintCheck: "පිළිතුර ගැන විශ්වාස නම් කොටුව සලකුණු කරන්න! 👍",
+            hintTrophy: "ඔබ ශූර ඉගෙන ගන්නෙක්! 🏆",
+
+            finishMessage: "සුබ පැතුම්! ඔබ පරිගණක පාඩම් වික්‍රමයේ පළමු කොටස සම්පූර්ණ කළා! දිගටම ඉගෙන ගෙන ගවේෂණය කරන්න! 🌟",
+        }
+    };
+
+    let currentLang = 'en';
+
+    // --- Language Toggle Function ---
+    function setLanguage(lang) {
+        currentLang = lang;
+        const t = translations[lang];
+
+        // Global
+        // The main heading is fixed to the requested Sinhala title
+        document.getElementById('sub-heading').textContent = t.subheading;
+        document.getElementById('lang-label').textContent = t.langLabel;
+        
+        // --- Page 1 ---
+        document.getElementById('ep1-title').textContent = t.ep1Title;
+        document.getElementById('ipo-concept').textContent = t.ipoConcept;
+        document.getElementById('result-box').dataset.initial = t.resultInitial;
+        document.getElementById('result-text').textContent = t.resultInitial;
+        document.getElementById('next-lesson-button').textContent = t.nextButton.split('🚀')[0].trim() + " 🚀";
+        
+        // Floating Hint Update
+        document.querySelector('#page-1 .hint-bird').dataset.hintEn = t.hintBird;
+        document.querySelector('#page-1 .hint-bird').dataset.hintSi = t.hintBird; 
+        document.querySelector('#page-1 .hint-star').dataset.hintEn = t.hintStar;
+        document.querySelector('#page-1 .hint-star').dataset.hintSi = t.hintStar;
+
+        // --- Page 2 ---
+        document.getElementById('ep2-title').textContent = t.ep2Title;
+        document.getElementById('next-lesson-button-2').textContent = t.ep2NavButton;
+        document.getElementById('ep2-section1-title').textContent = t.ep2Section1Title;
+        document.getElementById('ep2-section1-text').innerHTML = t.ep2Section1Text;
+        document.getElementById('ep2-section2-title').textContent = t.ep2Section2Title;
+        document.getElementById('ep2-section2-list').children[0].textContent = t.ep2Section2List1;
+        document.getElementById('ep2-section2-list').children[1].textContent = t.ep2Section2List2;
+        document.getElementById('ep2-section2-list').children[2].textContent = t.ep2Section2List3;
+        document.getElementById('ep2-section2-list').children[3].textContent = t.ep2Section2List4;
+        document.getElementById('ep2-section2-p').textContent = t.ep2Section2P;
+        
+        document.querySelector('#page-2 .hint-gear').dataset.hintEn = t.hintGear;
+        document.querySelector('#page-2 .hint-gear').dataset.hintSi = t.hintGear;
+        document.querySelector('#page-2 .hint-tool').dataset.hintEn = t.hintTool;
+        document.querySelector('#page-2 .hint-tool').dataset.hintSi = t.hintTool;
+
+
+        // --- Page 3 ---
+        document.getElementById('ep3-title').textContent = t.ep3Title;
+        document.getElementById('next-lesson-button-3').textContent = t.ep3NavButton;
+        document.getElementById('ep3-section1-title').textContent = t.ep3Section1Title;
+        document.getElementById('ep3-section1-text').innerHTML = t.ep3Section1Text;
+        document.getElementById('ep3-section2-title').textContent = t.ep3Section2Title;
+        document.getElementById('ep3-section2-text').innerHTML = t.ep3Section2Text;
+
+        document.querySelector('#page-3 .hint-crown').dataset.hintEn = t.hintCrown;
+        document.querySelector('#page-3 .hint-crown').dataset.hintSi = t.hintCrown;
+        document.querySelector('#page-3 .hint-flag').dataset.hintEn = t.hintFlag;
+        document.querySelector('#page-3 .hint-flag').dataset.hintSi = t.hintFlag;
+
+        // --- Page 4 ---
+        document.getElementById('ep4-title').textContent = t.ep4Title;
+        document.getElementById('ep4-section2-title').textContent = t.ep4Section2Title;
+        document.getElementById('ep4-section2-p').textContent = t.ep4Section2P;
+        document.getElementById('finish-button').textContent = t.finishMessage.split('🌟')[0].trim() + " 🌟";
+        
+        // Update Self-Assessment Labels
+        document.getElementById('sa1-item').textContent = t.sa1;
+        document.getElementById('sa2-item').textContent = t.sa2;
+        document.getElementById('sa3-item').textContent = t.sa3;
+        document.getElementById('sa4-item').textContent = t.sa4;
+        document.getElementById('sa5-item').textContent = t.sa5;
+        document.getElementById('sa6-item').textContent = t.sa6;
+
+        document.querySelector('#page-4 .hint-check').dataset.hintEn = t.hintCheck;
+        document.querySelector('#page-4 .hint-check').dataset.hintSi = t.hintCheck;
+        document.querySelector('#page-4 .hint-trophy').dataset.hintEn = t.hintTrophy;
+        document.querySelector('#page-4 .hint-trophy').dataset.hintSi = t.hintTrophy;
+    }
+
+    // --- Interactive Classification Function (Page 1) ---
+    function updateClassification(type, element) {
+        const t = translations[currentLang];
+        const resultBox = document.getElementById('result-box');
+        
+        // Reset hint box if active
+        document.getElementById('hint-box').style.display = 'none';
+
+        if (type === 'hint') {
+            const hintText = currentLang === 'en' ? element.dataset.hintEn : element.dataset.hintSi;
+            showHint(element.textContent.trim(), hintText);
+            return;
+        }
+
+        const typeText = type === 'input' ? t.typeInput : t.typeOutput;
+        const infoText = type === 'input' ? t.infoInput : t.infoOutput;
+
+        document.getElementById('result-text').innerHTML = `
+            <span style="font-size: 1.2em; color: var(--text-color);">${typeText.replace('INPUT', '<span class="type-text">INPUT</span>').replace('OUTPUT', '<span class="type-text">OUTPUT</span>')}</span><br>
+            <span style="font-size: 0.9em; font-weight: normal; color: var(--text-color); margin-top: 10px; display: block;">${infoText}</span>
+        `;
+        
+        resultBox.className = `classification-box ${type}`;
+        resultBox.dataset.classification = type;
+    }
+
+    // --- Hint Pop-up Function ---
+    function showHint(emoji, message) {
+        const hintBox = document.getElementById('hint-box');
+        hintBox.innerHTML = `${emoji} ${message} ${emoji}`;
+        hintBox.style.display = 'block';
+        setTimeout(() => {
+            hintBox.style.display = 'none';
+        }, 3000);
+    }
+    
+    // --- Navigation Function ---
+    function scrollToNextPage(id) {
+        document.getElementById(id).scrollIntoView({ behavior: 'smooth' });
+    }
+
+    // --- Event Listeners for All Floating Objects ---
+    document.querySelectorAll('.floating-object').forEach(item => {
+        item.addEventListener('click', function() {
+            const type = this.getAttribute('data-type');
+            updateClassification(type, this);
+        });
+    });
+
+    // Initialize the lesson in English (will also set Sinhala labels due to the main title being Sinhala)
+    setLanguage('en');
+</script>
+</body>
+</html>
